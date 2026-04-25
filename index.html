@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>射击闯关保卫战</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        
+        <div id="ui-overlay">
+            <div id="top-bar">
+                <div id="level-info">
+                    <span id="level-text">关卡: <span id="current-level">1</span></span>
+                    <span id="weapon-text">武器: <span id="current-weapon">弓箭</span></span>
+                </div>
+                <div id="stats">
+                    <span id="score-text">分数: <span id="score">0</span></span>
+                    <span id="kills-text">击杀: <span id="kills">0</span>/<span id="target-count">10</span></span>
+                    <span id="time-text">时间: <span id="time">60</span>s</span>
+                </div>
+                <div id="powerups">
+                    <span id="powerup-active">道具: 无</span>
+                </div>
+            </div>
+            
+            <div id="crosshair">
+                <div class="crosshair-line horizontal"></div>
+                <div class="crosshair-line vertical"></div>
+                <div class="crosshair-dot"></div>
+            </div>
+        </div>
+        
+        <div id="start-screen" class="screen">
+            <h1>射击闯关保卫战</h1>
+            <p class="subtitle">使用鼠标瞄准，点击射击，消灭所有目标！</p>
+            <button id="start-button">开始游戏</button>
+            <div id="instructions">
+                <h3>游戏说明</h3>
+                <ul>
+                    <li>移动鼠标瞄准目标</li>
+                    <li>点击鼠标发射武器</li>
+                    <li>在规定时间内消灭指定数量的目标</li>
+                    <li>收集道具获得特殊能力</li>
+                    <li>通关解锁更强大的武器</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div id="level-complete-screen" class="screen hidden">
+            <h1>关卡完成！</h1>
+            <p class="subtitle">恭喜你完成了第 <span id="completed-level">1</span> 关</p>
+            <div id="level-stats">
+                <p>分数: <span id="level-score">0</span></p>
+                <p>击杀: <span id="level-kills">0</span></p>
+                <p>用时: <span id="level-time">0</span>秒</p>
+            </div>
+            <div id="reward" class="hidden">
+                <h3>解锁奖励</h3>
+                <p id="reward-text">解锁新武器！</p>
+            </div>
+            <button id="next-level-button">下一关</button>
+        </div>
+        
+        <div id="game-over-screen" class="screen hidden">
+            <h1>游戏结束</h1>
+            <p class="subtitle">时间到了！</p>
+            <div id="game-over-stats">
+                <p>最终分数: <span id="final-score">0</span></p>
+                <p>击杀数量: <span id="final-kills">0</span></p>
+                <p>到达关卡: <span id="final-level">1</span></p>
+            </div>
+            <button id="restart-button">重新开始</button>
+            <button id="menu-button">返回主菜单</button>
+        </div>
+        
+        <div id="pause-screen" class="screen hidden">
+            <h1>游戏暂停</h1>
+            <button id="resume-button">继续游戏</button>
+            <button id="quit-button">退出游戏</button>
+        </div>
+    </div>
+    
+    <script src="js/utils/math.js"></script>
+    <script src="js/utils/shader.js"></script>
+    <script src="js/core/webgl.js"></script>
+    <script src="js/core/game.js"></script>
+    <script src="js/entities/player.js"></script>
+    <script src="js/entities/weapon.js"></script>
+    <script src="js/entities/target.js"></script>
+    <script src="js/entities/projectile.js"></script>
+    <script src="js/entities/powerup.js"></script>
+    <script src="js/systems/level.js"></script>
+    <script src="js/systems/collision.js"></script>
+    <script src="js/systems/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
