@@ -8,6 +8,9 @@ body {
     font-family: 'Arial', sans-serif;
     background-color: #0a0a20;
     overflow: hidden;
+}
+
+body.game-playing {
     cursor: none;
 }
 
