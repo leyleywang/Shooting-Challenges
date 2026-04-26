@@ -111,8 +111,91 @@ class Game {
     
     onClick(e) {
         if (this.state === 'playing') {
-            this.player.shoot(this.mouseWorldPos);
+            const hitTarget = this.checkRaycastHit();
+            
+            if (hitTarget !== null) {
+                this.player.shoot(this.mouseWorldPos);
+                
+                const damage = this.player.currentWeapon.damage * (this.player.hasPowerup('doubleDamage') ? 2 : 1);
+                hitTarget.health -= damage;
+                
+                this.createHitParticles(hitTarget.position);
+                
+                if (hitTarget.health <= 0) {
+                    const index = this.targets.indexOf(hitTarget);
+                    if (index !== -1) {
+                        this.destroyTarget(index);
+                    }
+                }
+            } else {
+                this.player.shoot(this.mouseWorldPos);
+            }
         }
+    }
+    
+    checkRaycastHit() {
+        const screenX = (this.mouseX / window.innerWidth) * 2 - 1;
+        const screenY = -(this.mouseY / window.innerHeight) * 2 + 1;
+        
+        const fov = MathUtils.degToRad(60);
+        const aspect = window.innerWidth / window.innerHeight;
+        
+        const rayDirX = screenX * Math.tan(fov / 2) * aspect;
+        const rayDirY = screenY * Math.tan(fov / 2);
+        
+        const rayOrigin = { x: 0, y: 0, z: 10 };
+        const rayDirection = MathUtils.normalize3D(rayDirX, rayDirY, -1);
+        
+        let nearestHit = null;
+        let nearestDistance = Infinity;
+        
+        for (const target of this.targets) {
+            if (target.hidden && target.hiddenTimer > 1.0 && target.hiddenTimer < target.hiddenInterval - 1.0) {
+                continue;
+            }
+            
+            const collisionRadius = target.radius * 1.8;
+            
+            const hit = this.checkRaySphereIntersection(
+                rayOrigin,
+                rayDirection,
+                target.position,
+                collisionRadius
+            );
+            
+            if (hit !== null && hit < nearestDistance) {
+                nearestDistance = hit;
+                nearestHit = target;
+            }
+        }
+        
+        return nearestHit;
+    }
+    
+    checkRaySphereIntersection(rayOrigin, rayDir, sphereCenter, sphereRadius) {
+        const oc = {
+            x: rayOrigin.x - sphereCenter.x,
+            y: rayOrigin.y - sphereCenter.y,
+            z: rayOrigin.z - sphereCenter.z
+        };
+        
+        const a = rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z;
+        const b = 2 * (oc.x * rayDir.x + oc.y * rayDir.y + oc.z * rayDir.z);
+        const c = (oc.x * oc.x + oc.y * oc.y + oc.z * oc.z) - sphereRadius * sphereRadius;
+        
+        const discriminant = b * b - 4 * a * c;
+        
+        if (discriminant < 0) {
+            return null;
+        }
+        
+        const t = (-b - Math.sqrt(discriminant)) / (2 * a);
+        
+        if (t > 0) {
+            return t;
+        }
+        
+        return null;
     }
     
     onKeyDown(e) {
@@ -187,6 +270,7 @@ class Game {
     
     goToMenu() {
         this.state = 'menu';
+        this.uiSystem.hideAllScreens();
         this.uiSystem.showScreen('start-screen');
         
         document.body.classList.remove('game-playing');
