@@ -97,15 +97,15 @@ class Game {
         
         const fov = MathUtils.degToRad(60);
         const aspect = window.innerWidth / window.innerHeight;
-        const near = 0.1;
+        const targetZ = -10;
         
-        const worldX = x * near * Math.tan(fov / 2) * aspect;
-        const worldY = y * near * Math.tan(fov / 2);
+        const worldX = x * Math.tan(fov / 2) * aspect * Math.abs(targetZ);
+        const worldY = y * Math.tan(fov / 2) * Math.abs(targetZ);
         
         this.mouseWorldPos = {
-            x: worldX * 3,
-            y: worldY * 3,
-            z: -5
+            x: worldX,
+            y: worldY,
+            z: targetZ
         };
     }
     
@@ -160,6 +160,9 @@ class Game {
         this.uiSystem.hideAllScreens();
         this.lastTime = performance.now();
         
+        document.body.classList.add('game-playing');
+        document.getElementById('crosshair').style.display = 'block';
+        
         if (!this.animationId) {
             this.gameLoop();
         }
@@ -185,6 +188,10 @@ class Game {
     goToMenu() {
         this.state = 'menu';
         this.uiSystem.showScreen('start-screen');
+        
+        document.body.classList.remove('game-playing');
+        document.getElementById('crosshair').style.display = 'none';
+        
         if (this.animationId) {
             cancelAnimationFrame(this.animationId);
             this.animationId = null;
@@ -194,12 +201,16 @@ class Game {
     pauseGame() {
         this.state = 'paused';
         this.uiSystem.showScreen('pause-screen');
+        
+        document.body.classList.remove('game-playing');
     }
     
     resumeGame() {
         this.state = 'playing';
         this.uiSystem.hideAllScreens();
         this.lastTime = performance.now();
+        
+        document.body.classList.add('game-playing');
     }
     
     gameLoop(currentTime = performance.now()) {
@@ -361,6 +372,9 @@ class Game {
     levelComplete() {
         this.state = 'levelComplete';
         
+        document.body.classList.remove('game-playing');
+        document.getElementById('crosshair').style.display = 'none';
+        
         const timeSpent = Math.floor((Date.now() - this.levelStartTime) / 1000);
         const timeBonus = Math.max(0, this.levelSystem.levelData.timeLimit - timeSpent) * 10;
         this.score += timeBonus;
@@ -385,6 +399,10 @@ class Game {
     
     gameOver() {
         this.state = 'gameOver';
+        
+        document.body.classList.remove('game-playing');
+        document.getElementById('crosshair').style.display = 'none';
+        
         this.uiSystem.showGameOver(this.score, this.kills, this.currentLevel);
         
         if (this.score > this.highScore) {

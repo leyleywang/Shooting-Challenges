@@ -12,9 +12,9 @@ class CollisionSystem {
         const dz = projectilePos.z - targetPos.z;
         
         const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        const minDistance = projectile.scale.x + target.radius;
+        const collisionRadius = Math.max(projectile.scale.x, projectile.scale.y, projectile.scale.z) * 3 + target.radius;
         
-        return distance < minDistance;
+        return distance < collisionRadius;
     }
     
     checkRaycastCollision(rayStart, rayDirection, target) {
